@@ -1,0 +1,7 @@
+=== Compatible revision 2 ===
+$ pyang -P $M/ietf --check-update-from old/wic2005-intent.yang wic2005-intent.yang && echo COMPATIBLE
+COMPATIBLE
+
+=== Breaking change in scratch copy (mandatory true on log) ===
+$ pyang -P $M/ietf --check-update-from old/wic2005-intent.yang scratch/wic2005-intent.yang
+scratch/wic2005-intent.yang:121: error: the mandatory node log is illegally added

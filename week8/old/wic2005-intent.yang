@@ -1,0 +1,117 @@
+module wic2005-intent {
+  yang-version 1.1;
+  namespace "urn:wic2005:intent";
+  prefix wi;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  description
+    "Desired VLAN and ACL intent for student 3161 (10.61.0.0/16).";
+
+  revision 2026-12-03 {
+    description
+      "Initial revision enforcing Week 7 intent rules and Week 8 ACL constraints.";
+  }
+
+  typedef vlan-id {
+    type uint16 {
+      range "2..4094";
+    }
+    description
+      "Managed VLAN ID (VLAN 1 belongs to the API and is excluded).";
+  }
+
+  typedef student-ipv4-prefix {
+    type inet:ipv4-prefix {
+      pattern '10\.61\..*/(1[6-9]|2[0-9]|3[0-2])';
+    }
+    description
+      "IPv4 prefix inside the 10.61.0.0/16 student allocation.";
+  }
+
+  container intent {
+    presence "Desired network intent.";
+
+    must "count(vlan) >= 6" {
+      error-message "At least 6 VLANs are required.";
+    }
+    must "count(acl-entry) >= 4" {
+      error-message "At least 4 ACL entries are required.";
+    }
+    must "count(acl-entry[action = 'permit']) >= 1" {
+      error-message "At least one permit ACL entry is required.";
+    }
+    must "count(acl-entry[action = 'deny']) >= 1" {
+      error-message "At least one deny ACL entry is required.";
+    }
+    must "count(acl-entry[port]) >= 1" {
+      error-message "At least one ACL entry must specify a port.";
+    }
+
+    list vlan {
+      key "id";
+      min-elements 6;
+
+      leaf id {
+        type vlan-id;
+      }
+
+      leaf name {
+        type string {
+          length "1..32";
+          pattern '[A-Za-z0-9_-]+';
+        }
+        mandatory true;
+      }
+    }
+
+    list acl-entry {
+      key "description";
+      min-elements 4;
+
+      leaf description {
+        type string {
+          length "1..128";
+          pattern '.*\S.*';
+        }
+      }
+
+      leaf action {
+        type enumeration {
+          enum permit;
+          enum deny;
+        }
+        mandatory true;
+      }
+
+      leaf src {
+        type student-ipv4-prefix;
+        mandatory true;
+      }
+
+      leaf dst {
+        type student-ipv4-prefix;
+        mandatory true;
+      }
+
+      leaf protocol {
+        type enumeration {
+          enum tcp;
+          enum udp;
+          enum icmp;
+          enum any;
+        }
+        default "any";
+      }
+
+      leaf port {
+        when "../protocol = 'tcp' or ../protocol = 'udp'";
+        type inet:port-number {
+          range "1..65535";
+        }
+      }
+    }
+  }
+}

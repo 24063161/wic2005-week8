@@ -10,6 +10,11 @@ module wic2005-intent {
   description
     "Desired VLAN and ACL intent for student 3161 (10.61.0.0/16).";
 
+  revision 2026-12-04 {
+    description
+      "Add optional log flag on ACL entries.";
+  }
+
   revision 2026-12-03 {
     description
       "Initial revision enforcing Week 7 intent rules and Week 8 ACL constraints.";
@@ -111,6 +116,12 @@ module wic2005-intent {
         type inet:port-number {
           range "1..65535";
         }
+      }
+
+      leaf log {
+        type boolean;
+        description
+          "Optional flag indicating whether matching traffic should be logged.";
       }
     }
   }
