@@ -1,0 +1,17 @@
+{
+  "example-vlans:vlans": {
+    "vlan": [
+      {"id": 10, "name": "users"}
+    ]
+  },
+  "example-wifi:wifi": {
+    "network": [
+      {
+        "ssid": "Staff",
+        "vlan": 10,
+        "security": "wpa3-personal",
+        "bands": ["5"]
+      }
+    ]
+  }
+}
